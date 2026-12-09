@@ -25,10 +25,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
 import models.Usuario;
 import service.auth.SesionActual;
-import service.PresupuestoService;
-import service.PresupuestoService.Estado;
-import service.PresupuestoService.FilaPresupuesto;
-import service.PresupuestoService.ResumenPresupuestos;
+import service.resumen.PresupuestoService;
+import service.resumen.PresupuestoService.Estado;
+import service.resumen.PresupuestoService.FilaPresupuesto;
+import service.resumen.PresupuestoService.ResumenPresupuestos;
 import util.Formato;
 import util.IconosCategoria;
 
@@ -71,6 +71,15 @@ public class PresupuestosController {
      */
     @FXML
     private void initialize() {
+        refrescar();
+    }
+
+    /**
+     * Muestra los presupuestos de un mes concreto (por ejemplo, el que se estaba viendo en la vista general)
+     * @param mes: mes y año a mostrar
+     */
+    public void mostrarMes(YearMonth mes) {
+        this.mes = mes;
         refrescar();
     }
 

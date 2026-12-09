@@ -671,8 +671,8 @@ public class ImportarMovimientosController {
 
     /**
      * Enseña u oculta la tarjeta del saldo. Solo se ve si el archivo trae saldo. Explica lo que pasaría con la cuenta a la
-     * fecha del saldo del archivo según los movimientos marcados, y ofrece ajustar el saldo inicial de la cuenta para que
-     * coincida con el del archivo. Si ya coincide, no hace falta y la casilla se desactiva.
+     * fecha del saldo del archivo según los movimientos marcados, y ofrece reajustar el saldo de la cuenta (con un
+     * movimiento "Reajuste") para que coincida con el del archivo. Si ya coincide, no hace falta y la casilla se desactiva.
      */
     private void actualizarSaldo() {
         boolean hay = saldoArchivo != null && saldoBase != null;
@@ -687,17 +687,18 @@ public class ImportarMovimientosController {
         BigDecimal diferencia = saldoArchivo.saldo().subtract(prevision);
         String moneda = cuenta.getMoneda();
         LocalDate fecha = saldoArchivo.fecha();
-        chkAjustarSaldo.setText("Ajustar el saldo de «" + cuenta.getNombre() + "» al del archivo: "
+        chkAjustarSaldo.setText("Reajustar el saldo de «" + cuenta.getNombre() + "» al del archivo: "
                 + util.Formato.moneda(saldoArchivo.saldo(), moneda) + " (a " + FECHA.format(fecha) + ")");
         if (diferencia.signum() == 0) {
             chkAjustarSaldo.setSelected(false);
             chkAjustarSaldo.setDisable(true);
-            lblSaldoDetalle.setText("Con los movimientos marcados, la cuenta ya tendría ese saldo a esa fecha: no hace falta ajustarlo.");
+            lblSaldoDetalle.setText("Con los movimientos marcados, la cuenta ya tendría ese saldo a esa fecha: no hace falta reajustarlo.");
         } else {
             chkAjustarSaldo.setDisable(false);
             lblSaldoDetalle.setText("Con los movimientos marcados, la cuenta tendría " + util.Formato.moneda(prevision, moneda) + " a esa fecha. "
-                    + "Si lo ajustas, el saldo inicial de la cuenta cambia en " + util.Formato.monedaConSigno(diferencia, moneda)
-                    + " para que sean " + util.Formato.moneda(saldoArchivo.saldo(), moneda) + ". Si no, solo se añaden los movimientos y el saldo se calcula con ellos.");
+                    + "Si lo reajustas, se añade un movimiento «" + ImportacionService.NOMBRE_REAJUSTE + "» de "
+                    + util.Formato.monedaConSigno(diferencia, moneda) + " con fecha " + FECHA.format(fecha) + " para que sean "
+                    + util.Formato.moneda(saldoArchivo.saldo(), moneda) + ". Si no, solo se añaden los movimientos y el saldo se calcula con ellos.");
         }
     }
 

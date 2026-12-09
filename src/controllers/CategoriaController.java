@@ -19,7 +19,7 @@ import javafx.stage.Window;
 import models.Categoria;
 import models.Usuario;
 import service.DatoInvalido;
-import service.CategoriaService;
+import service.perfil.CategoriaService;
 import util.Campos;
 
 /**

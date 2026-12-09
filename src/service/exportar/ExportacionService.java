@@ -72,7 +72,7 @@ public class ExportacionService {
 
         if (opciones.anual()) {
             Anual datos = graficas.anual(usuario, cuenta, opciones.anio());
-            BigDecimal saldoFinal = datos.saldoInicial().add(datos.balance());
+            BigDecimal saldoFinal = datos.saldoFinal();
             return new DatosExportacion(usuario, cuenta, ambito, usuario.getMoneda(), true, opciones.textoPeriodo(),
                     rangoAnual(datos), saldoFinal, datos.ingresos(), datos.gastos(), categorias, null, datos, movimientos);
         }

@@ -3,12 +3,14 @@ package controllers;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
 
 import javafx.fxml.FXML;
+import javafx.scene.Cursor;
 import javafx.geometry.HPos;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
@@ -22,6 +24,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -34,6 +37,9 @@ import models.Cuenta;
 import models.Movimiento;
 import models.Usuario;
 import service.auth.SesionActual;
+import service.resumen.PresupuestoService;
+import service.resumen.PresupuestoService.Estado;
+import service.resumen.PresupuestoService.FilaPresupuesto;
 import service.exportar.OpcionesExportacion;
 import service.resumen.ResumenService;
 import service.resumen.ResumenService.FilaCuenta;
@@ -79,6 +85,8 @@ public class ResumenController {
     @FXML private Label lblGastos;
     @FXML private Label lblGastosDetalle;
     @FXML private VBox tarjetaBalance;
+    @FXML private HBox avisoPresupuestos;
+    @FXML private Label lblAvisoPresupuestos;
     @FXML private Label lblBalance;
     @FXML private Label lblBalanceDetalle;
     @FXML private GridPane gridCuentas;
@@ -90,8 +98,11 @@ public class ResumenController {
     @FXML private Label lblMas;
 
     private final ResumenService servicio = new ResumenService();
+    private final PresupuestoService presupuestos = new PresupuestoService();
     private Consumer<Cuenta> alElegirCuenta = c -> { };
     private Runnable alCambiar = () -> { };
+    // Se ejecuta al pulsar el aviso de presupuestos; recibe el mes que se está viendo
+    private Consumer<YearMonth> alIrAPresupuestos = m -> { };
     // Cuenta que se muestra, o null para la vista general
     private Cuenta cuenta;
     private YearMonth mes = YearMonth.now();
@@ -99,12 +110,19 @@ public class ResumenController {
     // Filtro de tipo de la tabla: null (todos), "ingreso" o "gasto"
     private String tipoFiltro;
     private String moneda = "EUR";
+    // Máximo de presupuestos que se nombran en el aviso de la cabecera
+    private static final int MAX_NOMBRES_AVISO = 3;
+    // Explica el aviso al pasar el ratón (se instala una vez y solo cambia su texto)
+    private final Tooltip explicacionAviso = new Tooltip();
 
     /**
      * Hace que la tabla se actualice al escribir en el buscador
      */
     @FXML
     private void initialize() {
+        Tooltip.install(avisoPresupuestos, explicacionAviso);
+        avisoPresupuestos.setCursor(Cursor.HAND);
+        avisoPresupuestos.setOnMouseClicked(e -> alIrAPresupuestos.accept(mes));
         txtBuscar.textProperty().addListener((obs, antes, ahora) -> pintarMovimientos());
     }
 
@@ -123,6 +141,14 @@ public class ResumenController {
      */
     public void setAlCambiar(Runnable accion) {
         this.alCambiar = accion;
+    }
+
+    /**
+     * Qué hacer cuando se pulsa el aviso de presupuestos de la cabecera: ir a Presupuestos, en el mes que se está viendo
+     * @param accion: recibe el mes
+     */
+    public void setAlIrAPresupuestos(Consumer<YearMonth> accion) {
+        this.alIrAPresupuestos = accion;
     }
 
     /**
@@ -241,6 +267,7 @@ public class ResumenController {
         moneda = usuario.getMoneda();
         datos = servicio.calcular(usuario, cuenta, mes);
         pintarCabecera(usuario);
+        pintarAvisoPresupuestos(usuario);
         // El botón de añadir movimiento solo tiene sentido en una cuenta (un movimiento va en una cuenta)
         btnAnadirMovimiento.setVisible(cuenta != null);
         btnAnadirMovimiento.setManaged(cuenta != null);
@@ -266,6 +293,45 @@ public class ResumenController {
             lblTitulo.setText(cuenta.getNombre());
             lblSubtitulo.setText("Hola, " + nombrePila + ". Así se ha movido esta cuenta en " + nombreMes + ".");
         }
+    }
+
+    /**
+     * Enseña, solo en la vista general, un aviso con los presupuestos del mes que están cerca del límite o superados
+     * ("Comprueba el presupuesto Vivienda" o "Comprueba los presupuestos A, B y C"). Si todos van bien, no se ve.
+     * @param usuario: usuario que ha entrado
+     */
+    private void pintarAvisoPresupuestos(Usuario usuario) {
+        List<String> nombres = new ArrayList<>();
+        boolean superado = false;
+        if (cuenta == null) {
+            for (FilaPresupuesto fila : presupuestos.calcular(usuario, mes).filas()) {
+                if (fila.estado() == Estado.DENTRO) {
+                    continue;
+                }
+                String nombre = fila.presupuesto().getNombre();
+                nombres.add(nombre == null || nombre.isBlank() ? fila.nombreCategoria() : nombre);
+                superado |= fila.estado() == Estado.SUPERADO;
+            }
+        }
+        boolean hay = !nombres.isEmpty();
+        avisoPresupuestos.setVisible(hay);
+        avisoPresupuestos.setManaged(hay);
+        if (!hay) {
+            return;
+        }
+        // Con muchos, se nombran los tres primeros para que el aviso quepa junto a los filtros
+        String texto;
+        if (nombres.size() == 1) {
+            texto = "Comprueba el presupuesto " + nombres.get(0);
+        } else if (nombres.size() <= MAX_NOMBRES_AVISO) {
+            texto = "Comprueba los presupuestos " + Formato.lista(nombres);
+        } else {
+            texto = "Comprueba los presupuestos " + String.join(", ", nombres.subList(0, MAX_NOMBRES_AVISO)) + " y "
+                    + (nombres.size() - MAX_NOMBRES_AVISO) + " más";
+        }
+        lblAvisoPresupuestos.setText(texto);
+        explicacionAviso.setText((superado ? "Hay presupuestos superados o cerca del límite en " + Formato.nombreMes(mes)
+                : "Hay presupuestos cerca del límite en " + Formato.nombreMes(mes)) + ". Pulsa para verlos.");
     }
 
     /**

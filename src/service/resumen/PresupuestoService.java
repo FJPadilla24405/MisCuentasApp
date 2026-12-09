@@ -1,4 +1,4 @@
-package service;
+package service.resumen;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -19,6 +19,7 @@ import models.Usuario;
 import service.dao.CuentaDAO;
 import service.dao.MovimientoDAO;
 import service.dao.PresupuestoDAO;
+import service.perfil.CategoriaService;
 import util.Dinero;
 import util.Formato;
 

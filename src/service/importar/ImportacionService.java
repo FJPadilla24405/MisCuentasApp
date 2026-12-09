@@ -19,8 +19,9 @@ import models.Categoria;
 import models.Cuenta;
 import models.Movimiento;
 import models.Usuario;
-import service.CategoriaService;
+import service.perfil.CategoriaService;
 import service.DatabaseManager;
+import service.dao.CategoriaDAO;
 import service.dao.CuentaDAO;
 import service.dao.MovimientoDAO;
 import util.Dinero;
@@ -154,7 +155,7 @@ public class ImportacionService {
      * @param importados: movimientos creados
      * @param categoriasNuevas: categorías creadas por no existir
      * @param ultimoMes: mes del movimiento más reciente de los importados
-     * @param saldoAjustado: true si se ha ajustado el saldo de la cuenta al del archivo
+     * @param saldoAjustado: true si se ha creado el movimiento de reajuste para que la cuenta tenga el saldo del archivo
      */
     public record Resultado(int importados, int categoriasNuevas, YearMonth ultimoMes, boolean saldoAjustado) {
     }
@@ -169,6 +170,8 @@ public class ImportacionService {
 
     // Tope de movimientos por archivo
     public static final int MAX_FILAS = 2000;
+    // Nombre del movimiento y de la categoría que se crean al reajustar el saldo
+    public static final String NOMBRE_REAJUSTE = "Reajuste";
     private static final int MAX_CONCEPTO = 100;
     private static final int MAX_NOMBRE_CATEGORIA = 50;
     private static final int MAX_NOTA = 255;
@@ -182,6 +185,7 @@ public class ImportacionService {
     private final CategoriaService categoriaService = new CategoriaService();
     private final MovimientoDAO movimientoDAO = new MovimientoDAO();
     private final CuentaDAO cuentaDAO = new CuentaDAO();
+    private final CategoriaDAO categoriaDAO = new CategoriaDAO();
 
     // ===== Títulos y columnas =====
 
@@ -970,15 +974,16 @@ public class ImportacionService {
     }
 
     /**
-     * Igual que importar sin más, y además, si se pasa el saldo del archivo, ajusta el saldo de la cuenta al terminar. El
-     * ajuste cambia el saldo inicial de la cuenta para que, a la fecha del saldo del archivo, la cuenta tenga justo ese saldo
-     * (con los movimientos que ya tenía y los importados). Los movimientos posteriores a esa fecha siguen sumándose encima.
-     * Todo va en la misma transacción.
+     * Igual que importar sin más, y además, si se pasa el saldo del archivo, reajusta el saldo de la cuenta al terminar. El
+     * reajuste no toca el saldo inicial de la cuenta: añade un movimiento llamado "Reajuste", fechado el día del saldo del
+     * archivo, por la diferencia entre ese saldo y lo que suma la cuenta a esa fecha (con los movimientos que ya tenía y
+     * los importados). Es un ingreso si la cuenta se queda corta y un gasto si se pasa; si ya coincide no se crea nada.
+     * Los movimientos posteriores a esa fecha siguen sumándose encima. Todo va en la misma transacción.
      * @param usuario: usuario de la sesión
      * @param cuenta: cuenta a la que se importa
      * @param filas: filas marcadas en la vista previa
-     * @param ajustarAlSaldo: saldo del archivo al que se ajusta la cuenta, o null para no tocar el saldo
-     * @return Devuelve cuántos movimientos y categorías se han creado, el mes del más reciente y si se ha ajustado el saldo
+     * @param ajustarAlSaldo: saldo del archivo al que se reajusta la cuenta, o null para no reajustar
+     * @return Devuelve cuántos movimientos y categorías se han creado, el mes del más reciente y si se ha creado el movimiento de reajuste
      * @throws RuntimeException si falla la base de datos o el saldo no es válido (no se ha guardado nada)
      */
     public Resultado importar(Usuario usuario, Cuenta cuenta, List<FilaImportada> filas, SaldoArchivo ajustarAlSaldo) {
@@ -1016,8 +1021,7 @@ public class ImportacionService {
             }
             boolean ajustado = false;
             if (ajustarAlSaldo != null) {
-                ajustarSaldoInicial(cuenta, ajustarAlSaldo);
-                ajustado = true;
+                ajustado = crearReajuste(usuario, cuenta, ajustarAlSaldo);
             }
             conn.commit();
             return new Resultado(importados, creadas.size(), ultima == null ? YearMonth.now() : YearMonth.from(ultima), ajustado);
@@ -1038,24 +1042,40 @@ public class ImportacionService {
     }
 
     /**
-     * Cambia el saldo inicial de la cuenta para que, a la fecha del saldo del archivo, la cuenta tenga ese saldo: el saldo
-     * inicial pasa a ser el saldo del archivo menos lo que suman los movimientos de la cuenta hasta esa fecha (los que
-     * tenía y los recién importados, que ya están en la base de datos dentro de la misma transacción).
+     * Añade a la cuenta un movimiento "Reajuste" para que, a la fecha del saldo del archivo, tenga ese saldo. Su importe es
+     * la diferencia entre el saldo del archivo y lo que suma la cuenta a esa fecha (saldo inicial más los movimientos de ese
+     * día y anteriores, incluidos los recién importados, que ya están en la base de datos dentro de la misma transacción).
+     * Si la cuenta se queda corta es un ingreso y si se pasa, un gasto. El saldo inicial de la cuenta no se toca.
+     * @return Devuelve true si se ha creado el movimiento, y false si la cuenta ya tenía ese saldo
      */
-    private void ajustarSaldoInicial(Cuenta cuenta, SaldoArchivo saldoArchivo) {
-        Cuenta actual = cuentaDAO.buscarPorId(cuenta.getId()).orElseThrow(() -> new IllegalStateException("La cuenta ya no existe"));
-        BigDecimal movimientos = Dinero.CERO;
-        for (Movimiento m : movimientoDAO.listarPorCuenta(cuenta.getId())) {
-            if (m.getFecha() != null && m.getFecha().compareTo(saldoArchivo.fecha().toString()) <= 0) {
-                movimientos = movimientos.add("ingreso".equals(m.getTipo()) ? m.getImporte() : m.getImporte().negate());
-            }
+    private boolean crearReajuste(Usuario usuario, Cuenta cuenta, SaldoArchivo saldoArchivo) {
+        BigDecimal actual = saldoBase(cuenta, saldoArchivo.fecha());
+        BigDecimal diferencia = saldoArchivo.saldo().subtract(actual);
+        if (diferencia.signum() == 0) {
+            return false;
         }
+        String tipo = diferencia.signum() > 0 ? "ingreso" : "gasto";
+        BigDecimal importe;
         try {
-            actual.setSaldoInicial(Dinero.normalizar(saldoArchivo.saldo().subtract(movimientos)));
+            importe = Dinero.normalizar(diferencia.abs());
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("El saldo del archivo no es válido: es demasiado grande.", e);
         }
-        cuentaDAO.actualizar(actual);
+        Movimiento reajuste = new Movimiento(0, usuario.getId(), cuenta.getId(), categoriaReajuste(usuario, tipo).getId(), importe,
+                tipo, saldoArchivo.fecha().toString(), NOMBRE_REAJUSTE, false, 0);
+        reajuste.setNota("Reajuste de saldo al importar un archivo");
+        movimientoDAO.insertar(reajuste);
+        return true;
+    }
+
+    /**
+     * Busca la categoría "Reajuste" del tipo indicado y, si el usuario no la tiene, la crea
+     */
+    private Categoria categoriaReajuste(Usuario usuario, String tipo) {
+        return categoriaDAO.listarPorUsuarioYTipo(usuario.getId(), tipo).stream()
+                .filter(c -> NOMBRE_REAJUSTE.equalsIgnoreCase(c.getNombre().trim()) && (c.getSubcategoria() == null || c.getSubcategoria().isBlank()))
+                .findFirst()
+                .orElseGet(() -> categoriaService.guardar(usuario, null, NOMBRE_REAJUSTE, tipo, null));
     }
 
     private Categoria crearCategoria(Usuario usuario, String nombre, String tipo, String subcategoria) {

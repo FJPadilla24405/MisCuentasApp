@@ -3,6 +3,7 @@ package controllers;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URL;
+import java.time.YearMonth;
 
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -31,6 +32,9 @@ import util.Seccion;
  * @author Fco Padilla
  */
 public class MainController {
+
+    // Mes con el que hay que abrir Presupuestos cuando se llega desde el aviso de la vista general (null: el mes actual)
+    private YearMonth mesPresupuestosPendiente;
 
     @FXML private StackPane contenido;
     // Controlador de la barra lateral incluida con fx:include fx:id="barraLateral"
@@ -145,6 +149,10 @@ public class MainController {
             mostrarPerfil();
             return;
         }
+        if (seccion == Seccion.PRESUPUESTOS) {
+            mostrarPresupuestos();
+            return;
+        }
         URL fxml = getClass().getResource(seccion.getRutaFxml());
         if (fxml == null) {
             mostrarProvisional(seccion.getTitulo(), "Este apartado todavía no está hecho.");
@@ -155,6 +163,33 @@ public class MainController {
             mostrarContenido(panel);
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo cargar " + seccion.getRutaFxml(), e);
+        }
+    }
+
+    /**
+     * Va al apartado Presupuestos (marcándolo en la barra lateral) mostrando un mes concreto
+     * @param mes: mes que se quiere ver
+     */
+    private void irAPresupuestos(YearMonth mes) {
+        mesPresupuestosPendiente = mes;
+        barraLateralController.seleccionarSeccion(Seccion.PRESUPUESTOS);
+    }
+
+    /**
+     * Carga Presupuestos. Si se viene desde un aviso de la vista general, se abre en el mes de ese aviso; si no, en el actual.
+     */
+    private void mostrarPresupuestos() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(Seccion.PRESUPUESTOS.getRutaFxml()));
+            Parent panel = loader.load();
+            if (mesPresupuestosPendiente != null) {
+                PresupuestosController presupuestos = loader.getController();
+                presupuestos.mostrarMes(mesPresupuestosPendiente);
+                mesPresupuestosPendiente = null;
+            }
+            mostrarContenido(panel);
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se pudo cargar los presupuestos", e);
         }
     }
 
@@ -197,6 +232,7 @@ public class MainController {
             // Pulsar la tarjeta de una cuenta equivale a pulsarla en la barra lateral
             resumen.setAlElegirCuenta(barraLateralController::seleccionarCuenta);
             resumen.setAlCambiar(this::refrescarCuentas);
+            resumen.setAlIrAPresupuestos(this::irAPresupuestos);
             if (cuenta == null) {
                 resumen.mostrarTodas();
             } else {

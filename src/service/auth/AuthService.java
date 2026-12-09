@@ -1,7 +1,7 @@
 package service.auth;
 
 import models.Usuario;
-import service.CategoriaService;
+import service.perfil.CategoriaService;
 import service.dao.UsuarioDAO;
 import service.sync.FirebaseAuthClient;
 import service.sync.FirebaseAuthClient.AuthException;

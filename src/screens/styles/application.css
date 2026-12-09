@@ -952,6 +952,10 @@
     -fx-border-radius: 10;
     -fx-padding: 12 16 12 16;
 }
+/* Versión pequeña del aviso para la cabecera de la vista general */
+.aviso-compacto {
+    -fx-padding: 8 12 8 12;
+}
 .aviso-alerta {
     -fx-background-color: -mc-error-fondo;
     -fx-border-color: -mc-error-borde;
