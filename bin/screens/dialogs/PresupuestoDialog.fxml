@@ -14,7 +14,8 @@
 <?import javafx.scene.shape.SVGPath?>
 
 <!-- Ventana para crear o editar un presupuesto (la abre la pantalla de presupuestos) -->
-<VBox prefWidth="540.0" spacing="18.0" stylesheets="@../styles/application.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.PresupuestoController">
+
+<VBox prefWidth="650.0" spacing="18.0" stylesheets="@../styles/application.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.PresupuestoDialogController">
    <padding>
       <Insets bottom="28.0" left="28.0" right="28.0" top="28.0" />
    </padding>
@@ -88,7 +89,7 @@
             <Label styleClass="campo-etiqueta" text="Alcance de cuentas *" />
             <HBox spacing="12.0">
                <children>
-                  <RadioButton fx:id="rbTodas" maxWidth="1.7976931348623157E308" mnemonicParsing="false" selected="true" styleClass="opcion-alcance" text="Todas" toggleGroup="$grupoAlcance" HBox.hgrow="ALWAYS">
+                  <RadioButton fx:id="rbTodas" maxWidth="1.7976931348623157E308" mnemonicParsing="false" selected="true" styleClass="opcion-alcance" text="Todas" HBox.hgrow="ALWAYS">
                      <graphic>
                         <Group>
                            <children>
@@ -96,6 +97,9 @@
                            </children>
                         </Group>
                      </graphic>
+                     <toggleGroup>
+                        <ToggleGroup fx:id="grupoAlcance" />
+                     </toggleGroup>
                   </RadioButton>
                   <RadioButton fx:id="rbBanco" maxWidth="1.7976931348623157E308" mnemonicParsing="false" styleClass="opcion-alcance" text="Banco" toggleGroup="$grupoAlcance" HBox.hgrow="ALWAYS">
                      <graphic>

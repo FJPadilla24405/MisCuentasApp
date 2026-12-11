@@ -80,6 +80,18 @@ public class TemaService {
         Tema.usar(tema, Tema.PERSONAL.equals(tema) ? new TemaService().cargarColores(usuario) : null);
     }
 
+    /**
+     * Borra los colores personalizados que el usuario tenía guardados en este equipo (al eliminar su cuenta)
+     * @param usuario: usuario
+     */
+    public void borrarColores(Usuario usuario) {
+        try {
+            Files.deleteIfExists(archivo(usuario));
+        } catch (IOException e) {
+            // Solo son colores: si no se puede borrar el archivo, no hay datos personales en él
+        }
+    }
+
     private static Path archivo(Usuario usuario) {
         return CARPETA.resolve("tema-personal-" + usuario.getId() + ".properties");
     }

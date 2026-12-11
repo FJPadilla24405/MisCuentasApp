@@ -14,7 +14,8 @@
 <?import javafx.scene.layout.VBox?>
 
 <!-- Ventana para añadir un movimiento a mano (la abre la pantalla de una cuenta) -->
-<VBox prefWidth="520.0" spacing="16.0" stylesheets="@../styles/application.css" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.MovimientoController">
+
+<VBox prefWidth="600.0" spacing="16.0" stylesheets="@../styles/application.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controllers.MovimientoController">
    <padding>
       <Insets bottom="28.0" left="28.0" right="28.0" top="28.0" />
    </padding>
@@ -27,7 +28,10 @@
          <children>
             <HBox spacing="2.0" styleClass="segmentado">
                <children>
-                  <ToggleButton fx:id="tglGasto" mnemonicParsing="false" selected="true" styleClass="segmento-opcion" text="Gasto" toggleGroup="$grupoTipo" />
+                  <ToggleButton fx:id="tglGasto" mnemonicParsing="false" selected="true" styleClass="segmento-opcion" text="Gasto">
+                     <toggleGroup>
+                        <ToggleGroup fx:id="grupoTipo" />
+                     </toggleGroup></ToggleButton>
                   <ToggleButton fx:id="tglIngreso" mnemonicParsing="false" styleClass="segmento-opcion" text="Ingreso" toggleGroup="$grupoTipo" />
                </children>
             </HBox>
@@ -104,7 +108,10 @@
                   <Label styleClass="campo-etiqueta" text="Se repite" />
                   <HBox maxWidth="-Infinity" spacing="2.0" styleClass="segmentado">
                      <children>
-                        <ToggleButton fx:id="tglDiaria" mnemonicParsing="false" styleClass="segmento-opcion" text="Diaria" toggleGroup="$grupoFrecuencia" />
+                        <ToggleButton fx:id="tglDiaria" mnemonicParsing="false" styleClass="segmento-opcion" text="Diaria">
+                           <toggleGroup>
+                              <ToggleGroup fx:id="grupoFrecuencia" />
+                           </toggleGroup></ToggleButton>
                         <ToggleButton fx:id="tglSemanal" mnemonicParsing="false" styleClass="segmento-opcion" text="Semanal" toggleGroup="$grupoFrecuencia" />
                         <ToggleButton fx:id="tglMensual" mnemonicParsing="false" selected="true" styleClass="segmento-opcion" text="Mensual" toggleGroup="$grupoFrecuencia" />
                         <ToggleButton fx:id="tglAnual" mnemonicParsing="false" styleClass="segmento-opcion" text="Anual" toggleGroup="$grupoFrecuencia" />

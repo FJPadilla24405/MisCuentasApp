@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -165,36 +166,43 @@ public class SyncService {
                 ps.executeUpdate();
             }
 
-            // --- 3) Insertar lo remoto (padres antes que hijos)
+            // --- 3) Insertar lo remoto (padres antes que hijos). Los ids de la nube NO se conservan: SQLite asigna ids
+            // nuevos y las referencias (cuenta, categoría y regla recurrente de cada movimiento; categoría de cada
+            // presupuesto) se reescriben. Así los ids de la nube no pueden chocar con los de otro usuario de este equipo.
+            Map<Integer, Integer> cuentasNuevas = new HashMap<>();
+            Map<Integer, Integer> categoriasNuevas = new HashMap<>();
+            Map<Integer, Integer> reglasNuevas = new HashMap<>();
             for (Map.Entry<String, Map<String, Object>> e : entradas(raiz.get("cuentas"))) {
-                insertar(conn, "cuentas", uid, e.getValue(), idDe(e.getKey()));
+                cuentasNuevas.put(idDe(e.getKey()), insertar(conn, "cuentas", uid, e.getValue(), null));
             }
             for (Map.Entry<String, Map<String, Object>> e : entradas(raiz.get("categorias"))) {
-                insertar(conn, "categorias", uid, e.getValue(), idDe(e.getKey()));
+                categoriasNuevas.put(idDe(e.getKey()), insertar(conn, "categorias", uid, e.getValue(), null));
             }
             for (Map.Entry<String, Map<String, Object>> e : entradas(raiz.get("presupuestos"))) {
-                insertar(conn, "presupuestos", uid, e.getValue(), null); // el id local lo asigna SQLite
+                Map<String, Object> presupuesto = new LinkedHashMap<>(e.getValue());
+                reescribirReferencia(presupuesto, "categoriaId", categoriasNuevas, "categoría");
+                insertar(conn, "presupuestos", uid, presupuesto, null);
             }
 
-            Set<Integer> reglasInsertadas = new HashSet<>();
             for (Map.Entry<String, Map<String, Object>> e : entradas(raiz.get("movimientos"))) {
                 Map<String, Object> mov = new LinkedHashMap<>(e.getValue());
+                mov.remove("recurrenteId"); // el id de la regla en la nube no vale aquí: se pone el nuevo
                 Integer reglaId = null;
                 for (Map.Entry<String, Map<String, Object>> r : entradas(mov.get("recurrentes"))) {
-                    reglaId = idDe(r.getKey());
-                    if (reglasInsertadas.add(reglaId)) {
-                        // Una regla local huérfana (ningún movimiento la usa, p. ej. porque se borró su
-                        // movimiento) con el mismo id se sustituye. Si la usa otro movimiento, no se toca
-                        // y el INSERT falla avisando del choque de ids.
-                        ejecutar(conn, "DELETE FROM recurrentes WHERE id = ? "
-                                + "AND NOT EXISTS (SELECT 1 FROM movimientos WHERE recurrente_id = recurrentes.id)", reglaId);
-                        insertar(conn, "recurrentes", null, r.getValue(), reglaId);
+                    Integer reglaNube = idDe(r.getKey());
+                    reglaId = reglasNuevas.get(reglaNube);
+                    if (reglaId == null) {
+                        // Varios movimientos comparten la misma regla: se inserta una vez
+                        reglaId = insertar(conn, "recurrentes", null, r.getValue(), null);
+                        reglasNuevas.put(reglaNube, reglaId);
                     }
                 }
                 if (reglaId != null) {
                     mov.put("recurrenteId", reglaId);
                 }
-                insertar(conn, "movimientos", uid, mov, idDe(e.getKey()));
+                reescribirReferencia(mov, "cuentaId", cuentasNuevas, "cuenta");
+                reescribirReferencia(mov, "categoriaId", categoriasNuevas, "categoría");
+                insertar(conn, "movimientos", uid, mov, null);
             }
 
             conn.commit();
@@ -212,8 +220,7 @@ public class SyncService {
             } catch (SQLException ignorada) {
                 // ya hay un error más importante que contar
             }
-            throw new RuntimeException("Error aplicando los datos descargados (si es un UNIQUE, puede que los ids "
-                    + "choquen con los de otro usuario de este mismo equipo)", e);
+            throw new RuntimeException("Error aplicando los datos descargados (no se ha cambiado nada en este equipo)", e);
         } finally {
             try {
                 conn.setAutoCommit(true);
@@ -221,6 +228,17 @@ public class SyncService {
                 // nada que hacer
             }
         }
+    }
+
+    /**
+     * Borra de Firebase todos los datos del usuario (su nodo completo).
+     * @param usuario: usuario con cuenta en Firebase
+     * @throws IOException si no hay conexión o Firebase rechaza la petición
+     * @throws InterruptedException
+     */
+    public void borrarEnNube(Usuario usuario) throws IOException, InterruptedException {
+        exigirUid(usuario);
+        firebase.borrar(RAIZ + "/" + usuario.getFirebaseUid());
     }
 
     /**
@@ -329,8 +347,12 @@ public class SyncService {
         return String.valueOf(valor);
     }
 
-    /** Inserta una fila remota: solo columnas que existan en local, con usuario_id e id fijados por nosotros. */
-    private void insertar(Connection conn, String tabla, Integer usuarioId, Map<String, Object> remoto, Integer id)
+    /**
+     * Inserta una fila remota: solo columnas que existan en local y con usuario_id fijado por nosotros. Si id es null, el
+     * id lo asigna SQLite (es lo que se hace al descargar, para no reutilizar los ids de la nube).
+     * @return Devuelve el id de la fila insertada
+     */
+    private int insertar(Connection conn, String tabla, Integer usuarioId, Map<String, Object> remoto, Integer id)
             throws SQLException {
         Set<String> locales = columnas(conn, tabla);
         Map<String, Object> valores = new LinkedHashMap<>();
@@ -362,13 +384,38 @@ public class SyncService {
             marcas.append('?');
         }
         try (PreparedStatement ps = conn.prepareStatement(
-                "INSERT INTO " + tabla + " (" + cols + ") VALUES (" + marcas + ")")) {
+                "INSERT INTO " + tabla + " (" + cols + ") VALUES (" + marcas + ")", Statement.RETURN_GENERATED_KEYS)) {
             int i = 1;
             for (Object v : valores.values()) {
                 ps.setObject(i++, v);
             }
             ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (!rs.next()) {
+                    throw new SQLException("SQLite no ha devuelto el id de la fila insertada en " + tabla);
+                }
+                return rs.getInt(1);
+            }
         }
+    }
+
+    /**
+     * Cambia, en una fila que viene de la nube, el id al que apunta una referencia por el id nuevo que se le dio en local.
+     * @param fila: fila remota (se modifica)
+     * @param clave: nombre de la referencia en camelCase (cuentaId, categoriaId)
+     * @param nuevos: ids de la nube -> ids locales de lo ya insertado
+     * @param que: lo que se referencia, para el mensaje de error
+     */
+    private void reescribirReferencia(Map<String, Object> fila, String clave, Map<Integer, Integer> nuevos, String que) {
+        Object valor = fila.get(clave);
+        if (valor == null) {
+            return;
+        }
+        Integer local = nuevos.get(((Number) valor).intValue());
+        if (local == null) {
+            throw new IllegalStateException("Hay datos en Firebase que apuntan a una " + que + " que no existe (" + clave + " = " + valor + ")");
+        }
+        fila.put(clave, local);
     }
 
     /**

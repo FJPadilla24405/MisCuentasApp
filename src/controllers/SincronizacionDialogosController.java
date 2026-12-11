@@ -23,6 +23,7 @@ import javafx.stage.Window;
 import models.Usuario;
 import service.auth.AuthService;
 import service.auth.SesionActual;
+import service.perfil.EliminarCuentaService;
 import service.dao.UsuarioDAO;
 import service.sync.FechasSync;
 import service.sync.FirebaseAuthClient.AuthException;
@@ -35,13 +36,13 @@ import service.sync.SincronizacionService;
  *
  * @author Fco Padilla
  */
-public final class SincronizacionDialogos {
+public final class SincronizacionDialogosController {
 
     private static final String CSS = "/screens/styles/application.css";
     private static final DateTimeFormatter FORMATO_FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     // No se instancia
-    private SincronizacionDialogos() {
+    private SincronizacionDialogosController() {
     }
 
     /**
@@ -201,6 +202,51 @@ public final class SincronizacionDialogos {
             new SincronizacionService().subir(usuario);
             return Boolean.TRUE;
         }), ok -> cerrar.run());
+    }
+
+    /**
+     * Elimina la cuenta del usuario y todos sus datos (derecho de supresión). Explica lo que se va a borrar, pide la
+     * contraseña para confirmar y, si todo va bien, avisa y cierra la sesión. Si algo falla (por ejemplo, sin conexión
+     * en una cuenta de Firebase), no se borra nada en este equipo y se enseña el motivo.
+     * @param owner: ventana sobre la que se muestran los diálogos
+     * @param alEliminar: se ejecuta cuando la cuenta ya está eliminada (para volver a la pantalla de acceso)
+     */
+    public static void eliminarCuenta(Window owner, Runnable alEliminar) {
+        Usuario usuario = SesionActual.getUsuario();
+        if (usuario == null) {
+            return;
+        }
+        ButtonType eliminar = new ButtonType("Eliminar definitivamente", ButtonBar.ButtonData.OK_DONE);
+        ButtonType cancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert dialogo = new Alert(Alert.AlertType.WARNING, null, eliminar, cancelar);
+        dialogo.setTitle("MisCuentas");
+        dialogo.setHeaderText("¿Eliminar tu cuenta y todos tus datos?");
+
+        String donde = usuario.isSoloLocal() ? "de este equipo" : "de este equipo y de Firebase, incluida tu cuenta de acceso";
+        Label texto = new Label("Se borrarán para siempre tus cuentas, movimientos, categorías y presupuestos " + donde
+                + ". No se podrá deshacer. Si quieres conservar una copia, exporta antes tus datos.\n\n"
+                + "Escribe la contraseña de " + usuario.getEmail() + " para confirmar.");
+        texto.setWrapText(true);
+        PasswordField campo = new PasswordField();
+        campo.setPromptText("Contraseña");
+        VBox contenido = new VBox(10, texto, campo);
+        dialogo.getDialogPane().setContent(contenido);
+        preparar(dialogo, owner);
+        dialogo.getDialogPane().lookupButton(eliminar).getStyleClass().add("boton-peligro");
+        dialogo.getDialogPane().lookupButton(cancelar).getStyleClass().add("boton-secundario");
+        Platform.runLater(campo::requestFocus);
+
+        if (dialogo.showAndWait().filter(b -> b == eliminar).isEmpty()) {
+            return;
+        }
+        String contrasena = campo.getText();
+        ejecutar(owner, tarea(() -> {
+            new EliminarCuentaService().eliminar(usuario, contrasena);
+            return Boolean.TRUE;
+        }), ok -> {
+            informar(owner, "Cuenta eliminada", "Tu cuenta y tus datos se han eliminado.");
+            alEliminar.run();
+        });
     }
 
     // ===== Piezas comunes =====
@@ -371,7 +417,7 @@ public final class SincronizacionDialogos {
     private static void preparar(Alert dialogo, Window owner) {
         dialogo.setGraphic(null);
         dialogo.initOwner(owner);
-        dialogo.getDialogPane().getStylesheets().add(SincronizacionDialogos.class.getResource(CSS).toExternalForm());
+        dialogo.getDialogPane().getStylesheets().add(SincronizacionDialogosController.class.getResource(CSS).toExternalForm());
         dialogo.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
     }
 }

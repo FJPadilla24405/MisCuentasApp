@@ -126,6 +126,40 @@ public class DatabaseManager {
     }
 
     /**
+     * Ejecuta varias operaciones de base de datos como una sola: o se guardan todas o no se guarda ninguna. Los DAO
+     * usan esta misma conexión, así que todo lo que hagan dentro de "trabajo" entra en la transacción. Si "trabajo" lanza
+     * una excepción se deshace todo y la excepción se vuelve a lanzar tal cual. Si ya hay una transacción en marcha
+     * (por ejemplo, la de la importación), no abre otra: se une a ella. Mientras dura, ninguna otra hebra puede usar la conexión.
+     * @param trabajo: lo que hay que hacer dentro de la transacción
+     * @return Devuelve lo que devuelva "trabajo"
+     */
+    public static synchronized <T> T enTransaccion(java.util.function.Supplier<T> trabajo) {
+        Connection conn = getConnection();
+        try {
+            if (!conn.getAutoCommit()) {
+                return trabajo.get();
+            }
+            conn.setAutoCommit(false);
+            try {
+                T resultado = trabajo.get();
+                conn.commit();
+                return resultado;
+            } catch (RuntimeException | Error e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException ignorada) {
+                    // ya hay un error más importante que contar
+                }
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error en la transacción", e);
+        }
+    }
+
+    /**
      * Cierra la conexión. Llamar al salir de la aplicación.
      */
     public static synchronized void cerrar() {

@@ -36,11 +36,11 @@
                   <HBox alignment="CENTER" spacing="10.0">
                      <children>
                         <!-- Aviso de presupuestos cerca del límite o superados (solo en la vista general) -->
-                        <HBox fx:id="avisoPresupuestos" alignment="CENTER_LEFT" managed="false" maxWidth="380.0" spacing="8.0" styleClass="aviso, aviso-alerta, aviso-compacto" visible="false">
+                        <HBox fx:id="avisoPresupuestos" alignment="CENTER_LEFT" managed="false" maxWidth="300.0" spacing="5.0" styleClass="aviso, aviso-alerta, aviso-compacto" visible="false">
                            <children>
                               <Group>
                                  <children>
-                                    <SVGPath content="M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 Z M12 8 V13 M12 16 L12.01 16" scaleX="0.67" scaleY="0.67" styleClass="icono" />
+                                    <SVGPath content="M12 3 A9 9 0 1 0 12 21 A9 9 0 1 0 12 3 Z M12 8 V13 M12 16 L12.01 16" scaleX="0.5" scaleY="0.5" styleClass="icono" />
                                  </children>
                               </Group>
                               <Label fx:id="lblAvisoPresupuestos" styleClass="aviso-texto" />

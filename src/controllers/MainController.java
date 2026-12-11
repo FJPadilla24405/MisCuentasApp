@@ -203,6 +203,8 @@ public class MainController {
             Parent panel = loader.load();
             PerfilController perfil = loader.getController();
             perfil.setAlCambiar(this::alCambiarPerfil);
+            // Eliminada la cuenta, se vuelve a la pantalla de acceso (la sesión ya está cerrada)
+            perfil.setAlEliminarCuenta(() -> alCerrarSesion.run());
             mostrarContenido(panel);
         } catch (IOException e) {
             throw new UncheckedIOException("No se pudo cargar el perfil", e);

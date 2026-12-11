@@ -149,6 +149,26 @@ public class FirebaseAuthClient {
     }
 
     /**
+     * Elimina la cuenta de acceso de Firebase Authentication (email y contraseña). Firebase exige una sesión recién iniciada.
+     * @param idToken: token de una sesión recién iniciada
+     * @throws IOException si no hay conexión o Firebase rechaza la petición (AuthException)
+     * @throws InterruptedException
+     */
+    public void eliminarCuenta(String idToken) throws IOException, InterruptedException {
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("idToken", idToken);
+        HttpRequest req = HttpRequest.newBuilder(URI.create(URL + "/accounts:delete?key=" + apiKey))
+                .timeout(Duration.ofSeconds(30))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(Json.escribir(cuerpo), StandardCharsets.UTF_8))
+                .build();
+        HttpResponse<String> resp = http.send(req, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        if (resp.statusCode() != 200) {
+            throw traducirError(resp.body());
+        }
+    }
+
+    /**
      * Pide a Firebase un idToken nuevo con el refreshToken de la sesión, sin necesitar la contraseña. El idToken
      * caduca a la hora de crearse, así que hay que renovarlo antes de subir o descargar datos si la sesión es antigua.
      * @param actual: sesión con el refreshToken

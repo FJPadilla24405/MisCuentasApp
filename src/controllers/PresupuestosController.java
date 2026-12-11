@@ -96,7 +96,7 @@ public class PresupuestosController {
      * @param fila: presupuesto a editar, o null para uno nuevo
      */
     private void abrirDialogo(FilaPresupuesto fila) {
-        Optional<YearMonth> resultado = PresupuestoController.mostrar(raiz.getScene().getWindow(), usuario, mes,
+        Optional<YearMonth> resultado = PresupuestoDialogController.mostrar(raiz.getScene().getWindow(), usuario, mes,
                 fila == null ? null : fila.presupuesto());
         if (resultado.isPresent()) {
             mes = resultado.get();
@@ -264,7 +264,17 @@ public class PresupuestosController {
         });
         pastilla.getStyleClass().add(alerta ? "pastilla-alerta" : "pastilla");
         pastilla.setMinWidth(Region.USE_PREF_SIZE);
-        HBox cabecera = new HBox(10, cajaIcono(IconosCategoria.para(fila.categoria().getNombre())), categoria, pastilla);
+        // Bajo el nombre de la categoría, en pequeño, el nombre que se le dio al presupuesto (si tiene uno y no repite la categoría)
+        VBox titulos = new VBox(2, categoria);
+        HBox.setHgrow(titulos, Priority.ALWAYS);
+        String nombrePresupuesto = fila.presupuesto().getNombre();
+        if (nombrePresupuesto != null && !nombrePresupuesto.isBlank() && !nombrePresupuesto.trim().equalsIgnoreCase(fila.nombreCategoria().trim())) {
+            Label nombreLabel = new Label(nombrePresupuesto.trim());
+            nombreLabel.getStyleClass().add("texto-suave-pequeno");
+            nombreLabel.setMaxWidth(Double.MAX_VALUE);
+            titulos.getChildren().add(nombreLabel);
+        }
+        HBox cabecera = new HBox(10, cajaIcono(IconosCategoria.para(fila.categoria().getNombre())), titulos, pastilla);
         cabecera.setAlignment(Pos.CENTER_LEFT);
 
         HBox limite = new HBox(new Label("Límite mensual"), espacio(), valor(Formato.moneda(fila.limite(), moneda), "presupuesto-limite"));

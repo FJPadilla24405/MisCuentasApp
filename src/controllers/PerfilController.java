@@ -69,7 +69,7 @@ public class PerfilController {
     // 24 de la cuadrícula del icono escalados a 16 píxeles
     private static final double ESCALA_ICONO = 0.67;
     // Alto máximo de las listas de cuentas y de categorías: a partir de ahí tienen scroll
-    private static final double ALTO_MAXIMO_LISTA = 200;
+    private static final double ALTO_MAXIMO_LISTA = 300;
     // Monedas que se pueden elegir
     private static final List<String> MONEDAS = List.of("EUR", "USD", "GBP", "CHF", "MXN", "ARS", "COP", "CLP", "PEN", "BRL", "JPY");
 
@@ -112,9 +112,27 @@ public class PerfilController {
     // true mientras se ponen los colores guardados, para que no cuente como un cambio del usuario
     private boolean cargandoColores;
     private Runnable alCambiar = () -> { };
+    // Se ejecuta cuando la cuenta se ha eliminado, para volver a la pantalla de acceso
+    private Runnable alEliminarCuenta = () -> { };
     private Usuario usuario;
     // Tema elegido en pantalla (todavía sin guardar)
     private String tema = Tema.CLARO;
+
+    /**
+     * Qué hacer cuando el usuario elimina su cuenta y sus datos
+     * @param accion: se ejecuta cuando ya está eliminada
+     */
+    public void setAlEliminarCuenta(Runnable accion) {
+        this.alEliminarCuenta = accion;
+    }
+
+    /**
+     * Elimina la cuenta del usuario y todos sus datos (con confirmación y contraseña)
+     */
+    @FXML
+    private void eliminarCuenta() {
+        SincronizacionDialogosController.eliminarCuenta(raiz.getScene().getWindow(), alEliminarCuenta);
+    }
 
     /**
      * Prepara el selector de moneda, quita el borde rojo al escribir y carga los datos del usuario

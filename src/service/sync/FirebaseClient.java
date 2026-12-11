@@ -76,6 +76,16 @@ public class FirebaseClient {
     }
 
     /**
+     * Borra un nodo y todo lo que hay debajo. Si el nodo no existe, no pasa nada.
+     * @param ruta: ruta del nodo a borrar
+     * @throws IOException
+     * @throws InterruptedException
+     */
+    public void borrar(String ruta) throws IOException, InterruptedException {
+        enviar(peticion(ruta).DELETE().build());
+    }
+
+    /**
      * Hace una peticion a una ruta especificada
      * @param ruta: ruta a la que hacer la peticion
      * @return Devuelve un httprequest

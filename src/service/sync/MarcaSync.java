@@ -133,4 +133,17 @@ public final class MarcaSync {
             // Sin la hora, el aviso de sincronización dirá que no se sabe cuándo se cambiaron los datos
         }
     }
+
+    /**
+     * Borra las marcas de un usuario (cuando se elimina su cuenta) y olvida los cambios pendientes de apuntar
+     * @param uid: uid de Firebase del usuario
+     */
+    public static synchronized void borrar(String uid) {
+        CambiosLocales.olvidar(uid);
+        try {
+            Files.deleteIfExists(ruta(uid));
+        } catch (IOException e) {
+            // Si no se puede borrar, solo queda un archivo con una huella: no contiene datos económicos
+        }
+    }
 }

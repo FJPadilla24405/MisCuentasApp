@@ -104,6 +104,13 @@
                                     </Button>
                                  </children>
                               </HBox>
+                              <VBox spacing="10.0" styleClass="tarjeta, perfil-tarjeta">
+                                 <children>
+                                    <Label styleClass="tarjeta-titulo" text="Privacidad y datos" />
+                                    <Label styleClass="texto-suave" text="Tus datos económicos se guardan en este equipo y, si sincronizas, también en Firebase. Puedes eliminar tu cuenta y todos tus datos: se borrarán de este equipo y de Firebase y no se podrán recuperar. Antes puedes exportarlos desde Resumen o Gráficas." wrapText="true" />
+                                    <Button maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#eliminarCuenta" styleClass="boton-peligro" text="Eliminar mi cuenta y mis datos" />
+                                 </children>
+                              </VBox>
                            </children>
                         </VBox>
 

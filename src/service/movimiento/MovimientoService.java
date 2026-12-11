@@ -10,6 +10,7 @@ import models.Cuenta;
 import models.Movimiento;
 import models.Recurrente;
 import models.Usuario;
+import service.DatabaseManager;
 import service.DatoInvalido;
 import service.perfil.CategoriaService;
 import service.dao.CuentaDAO;
@@ -72,11 +73,14 @@ public class MovimientoService {
     public Movimiento guardar(Usuario usuario, Integer cuentaId, Integer categoriaId, String tipo, BigDecimal importe,
             LocalDate fecha, String concepto, String nota, Frecuencia frecuencia) {
         Movimiento m = validar(usuario, cuentaId, categoriaId, tipo, importe, fecha, concepto, nota);
-        if (frecuencia != null) {
-            Recurrente r = recurrenteDAO.insertar(new Recurrente(0, frecuencia.getCodigo(), frecuencia.diaEjecucion(fecha), true, fecha.toString()));
-            m.setRecurrenteId(r.getId());
-        }
-        return movimientoDAO.insertar(m);
+        // La regla y el movimiento se guardan en una sola transacción: si falla el movimiento, no queda una regla huérfana
+        return DatabaseManager.enTransaccion(() -> {
+            if (frecuencia != null) {
+                Recurrente r = recurrenteDAO.insertar(new Recurrente(0, frecuencia.getCodigo(), frecuencia.diaEjecucion(fecha), true, fecha.toString()));
+                m.setRecurrenteId(r.getId());
+            }
+            return movimientoDAO.insertar(m);
+        });
     }
 
     /**
@@ -103,20 +107,23 @@ public class MovimientoService {
         m.setId(existente.getId());
         m.setRecurrenteId(existente.getRecurrenteId());
         boolean cambiaFecha = !existente.getFecha().equals(m.getFecha());
-        movimientoDAO.actualizar(m);
-
-        if (cambiaFecha && existente.getRecurrenteId() > 0) {
-            // Si es el primero de la recurrencia, su día es el que marca cuándo se repite
-            List<Movimiento> deLaRegla = movimientoDAO.listarPorRecurrente(existente.getRecurrenteId());
-            Optional<Recurrente> regla = recurrenteDAO.buscarPorId(existente.getRecurrenteId());
-            if (regla.isPresent() && !deLaRegla.isEmpty() && deLaRegla.get(0).getId() == m.getId()) {
-                Frecuencia frecuencia = Frecuencia.deCodigo(regla.get().getFrecuencia());
-                if (frecuencia != null) {
-                    regla.get().setDiaEjecucion(frecuencia.diaEjecucion(fecha));
-                    recurrenteDAO.actualizar(regla.get());
+        // El movimiento y, si hace falta, el día de su regla se guardan juntos: o los dos cambios o ninguno
+        DatabaseManager.enTransaccion(() -> {
+            movimientoDAO.actualizar(m);
+            if (cambiaFecha && existente.getRecurrenteId() > 0) {
+                // Si es el primero de la recurrencia, su día es el que marca cuándo se repite
+                List<Movimiento> deLaRegla = movimientoDAO.listarPorRecurrente(existente.getRecurrenteId());
+                Optional<Recurrente> regla = recurrenteDAO.buscarPorId(existente.getRecurrenteId());
+                if (regla.isPresent() && !deLaRegla.isEmpty() && deLaRegla.get(0).getId() == m.getId()) {
+                    Frecuencia frecuencia = Frecuencia.deCodigo(regla.get().getFrecuencia());
+                    if (frecuencia != null) {
+                        regla.get().setDiaEjecucion(frecuencia.diaEjecucion(fecha));
+                        recurrenteDAO.actualizar(regla.get());
+                    }
                 }
             }
-        }
+            return null;
+        });
         return m;
     }
 

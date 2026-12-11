@@ -2,7 +2,7 @@ package main;
 
 import controllers.AuthController;
 import controllers.MainController;
-import controllers.SincronizacionDialogos;
+import controllers.SincronizacionDialogosController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
@@ -34,7 +34,7 @@ public class Main extends Application {
 			// Al cerrar con datos sin subir a Firebase se avisa; el cierre real lo hace cerrarVentana() cuando se confirma
 			ventana.setOnCloseRequest(e -> {
 				e.consume();
-				SincronizacionDialogos.confirmarSalida(ventana, this::cerrarVentana);
+				SincronizacionDialogosController.confirmarSalida(ventana, this::cerrarVentana);
 			});
 			mostrarAcceso();
 			ventana.show();
@@ -54,7 +54,7 @@ public class Main extends Application {
 		Parent raiz = loader.load();
 		AuthController acceso = loader.getController();
 		acceso.setAlAcceder(this::mostrarPrincipal);
-		ponerPantalla(raiz, 1000, 680, 560, 560);
+		ponerPantalla(raiz, 560, 650, 560, 650);
 	}
 
 	/**

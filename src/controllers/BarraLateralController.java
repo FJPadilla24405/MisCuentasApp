@@ -244,7 +244,7 @@ public class BarraLateralController {
      */
     @FXML
     private void conectarFirebase() {
-        SincronizacionDialogos.conectar(btnConectar.getScene().getWindow(), this::refrescarSync);
+        SincronizacionDialogosController.conectar(btnConectar.getScene().getWindow(), this::refrescarSync);
     }
 
     /**
@@ -252,7 +252,7 @@ public class BarraLateralController {
      */
     @FXML
     private void subirDatos() {
-        SincronizacionDialogos.subir(btnConectar.getScene().getWindow(), this::refrescarSync);
+        SincronizacionDialogosController.subir(btnConectar.getScene().getWindow(), this::refrescarSync);
     }
 
     /**
@@ -260,7 +260,7 @@ public class BarraLateralController {
      */
     @FXML
     private void descargarDatos() {
-        SincronizacionDialogos.descargar(btnConectar.getScene().getWindow(), () -> {
+        SincronizacionDialogosController.descargar(btnConectar.getScene().getWindow(), () -> {
             refrescarSync();
             alDescargar.run();
         });

@@ -64,6 +64,25 @@ public class SincronizacionService {
     }
 
     /**
+     * Borra de Firebase los datos del usuario y su cuenta de acceso. Vuelve a iniciar sesión con la contraseña: así se
+     * comprueba que quien lo pide es el dueño y se tiene una sesión recién creada, que es lo que Firebase exige para
+     * borrar una cuenta. Primero se borran los datos y después la cuenta, para no dejar datos huérfanos si algo falla.
+     * @param usuario: usuario con cuenta en Firebase
+     * @param contrasena: contraseña de la cuenta
+     * @throws IOException si no hay conexión, la contraseña no es correcta o Firebase rechaza la petición (AuthException)
+     * @throws InterruptedException
+     */
+    public void eliminarEnFirebase(Usuario usuario, String contrasena) throws IOException, InterruptedException {
+        cargarConfiguracion();
+        Sesion sesion = auth.iniciarSesion(usuario.getEmail(), contrasena);
+        if (!sesion.uid().equals(usuario.getFirebaseUid())) {
+            throw new AuthException("UID_DISTINTO", "Esa cuenta de Firebase no corresponde a este usuario.");
+        }
+        new SyncService(new FirebaseClient(dbUrl, sesion.idToken())).borrarEnNube(usuario);
+        auth.eliminarCuenta(sesion.idToken());
+    }
+
+    /**
      * Renueva el token de la sesión y crea el cliente de la base de datos con él. Si Firebase rechaza la sesión
      * (caducada o revocada), la aplicación pasa a modo sin conexión para que se pueda volver a conectar.
      * @param usuario: usuario de la sesión

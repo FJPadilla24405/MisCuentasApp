@@ -44,7 +44,7 @@ import util.Importes;
  *
  * @author Fco Padilla
  */
-public class PresupuestoController {
+public class PresupuestoDialogController {
 
     @FXML private Label lblEstado;
     @FXML private HBox cajaNombre;
@@ -147,9 +147,9 @@ public class PresupuestoController {
      */
     public static Optional<YearMonth> mostrar(Window propietario, Usuario usuario, YearMonth mesInicial, Presupuesto existente) {
         try {
-            FXMLLoader loader = new FXMLLoader(PresupuestoController.class.getResource("/screens/dialogs/PresupuestoDialog.fxml"));
+            FXMLLoader loader = new FXMLLoader(PresupuestoDialogController.class.getResource("/screens/dialogs/PresupuestoDialog.fxml"));
             Parent raiz = loader.load();
-            PresupuestoController controlador = loader.getController();
+            PresupuestoDialogController controlador = loader.getController();
             controlador.preparar(usuario, mesInicial, existente);
 
             Stage ventana = new Stage();
