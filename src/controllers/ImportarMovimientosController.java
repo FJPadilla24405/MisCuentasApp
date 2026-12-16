@@ -392,7 +392,7 @@ public class ImportarMovimientosController {
      */
     private String resumenFormato(Columnas columnas, Formato formato) {
         FormatoFecha fecha = formato.fecha() == FormatoFecha.AUTO ? servicio.detectarFormatoFecha(archivo, filaTitulos + 1, columnas.fecha()) : formato.fecha();
-        SeparadorDecimal decimal = formato.decimal() == SeparadorDecimal.AUTO ? servicio.detectarDecimal(archivo, filaTitulos + 1, columnas.importe()) : formato.decimal();
+        SeparadorDecimal decimal = formato.decimal() == SeparadorDecimal.AUTO ? servicio.detectarDecimal(archivo, filaTitulos + 1, columnas.importe(), columnas.saldo()) : formato.decimal();
         return "Fecha: " + fecha.getEtiqueta() + "     Decimal: " + decimal.getCorta() + "     " + formato.signo().getCorta();
     }
 

@@ -15,7 +15,7 @@ import service.dao.PresupuestoDAO;
  * editar y eliminar categorías propias. Para cuentas anteriores a ese cambio, o a las que les falte un tipo
  * entero de categorías, los métodos que ofrecen categorías las completan al usarlas.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class CategoriaService {
 

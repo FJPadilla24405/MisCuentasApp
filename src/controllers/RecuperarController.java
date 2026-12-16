@@ -22,7 +22,7 @@ import util.Campos;
  * contraseña nueva. Hace falta conexión. La contraseña nueva se crea en la página de Firebase del
  * enlace, así que la base de datos local no cambia y el login sigue funcionando igual.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class RecuperarController {
 

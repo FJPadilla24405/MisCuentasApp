@@ -38,7 +38,7 @@ import util.IconosCategoria;
  * Al pulsar una tarjeta se edita ese presupuesto y "Añadir presupuesto" abre la misma ventana vacía.
  * Los datos los calcula PresupuestoService.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class PresupuestosController {
 

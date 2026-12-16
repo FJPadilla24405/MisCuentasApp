@@ -45,7 +45,7 @@ import util.Importes;
  * MovimientoController.editar(...) para cambiar uno que ya existe (la misma ventana, con sus datos puestos).
  * La lógica está en MovimientoService.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class MovimientoController {
 

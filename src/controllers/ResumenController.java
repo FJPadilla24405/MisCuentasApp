@@ -52,7 +52,7 @@ import util.Formato;
  * cada cuenta: se le dice qué mostrar con mostrarTodas() o mostrarCuenta(cuenta) y el resto (tarjetas,
  * movimientos, filtros, mes y exportación) funciona igual. Los datos los calcula ResumenService.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class ResumenController {
 

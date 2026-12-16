@@ -29,7 +29,7 @@ import util.Seccion;
  * Para añadir el contenido de un apartado: crear su FXML en screens/sections/ con el nombre que indica
  * Seccion (por ejemplo VistaGeneral.fxml). Mientras no exista, se muestra un panel provisional.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class MainController {
 

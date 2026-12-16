@@ -34,7 +34,7 @@ import service.sync.SincronizacionService;
  * y el aviso al cerrar la aplicación con cambios sin subir. Lo usan la barra lateral (botones) y Main (cierre).
  * Mientras se habla con Firebase la ventana queda bloqueada, para que nadie toque la base de datos a medias.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class SincronizacionDialogosController {
 

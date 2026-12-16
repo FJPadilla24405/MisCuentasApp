@@ -7,7 +7,7 @@ import java.util.Locale;
  * Elige el icono de una categoría según su nombre (las categorías no guardan icono). Los trazos están
  * en una cuadrícula de 24x24.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public final class IconosCategoria {
 

@@ -20,7 +20,7 @@ import util.Formato;
  * Movimientos) y, dentro de cada hoja, las tablas una debajo de otra con su título. Los importes son números de
  * verdad (se pueden sumar y ordenar) con formato de moneda.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class ExportadorExcel {
 

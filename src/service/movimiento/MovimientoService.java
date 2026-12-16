@@ -21,7 +21,7 @@ import util.Dinero;
 /**
  * Crea, edita y elimina movimientos (ingresos y gastos) desde los formularios, y desactiva o reactiva sus recurrencias.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class MovimientoService {
 

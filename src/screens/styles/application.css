@@ -952,11 +952,9 @@
     -fx-border-radius: 10;
     -fx-padding: 12 16 12 16;
 }
-/* Versión pequeña del aviso para la cabecera de la vista general (el tamaño de letra va después de .aviso-alerta .aviso-texto) */
+/* Aviso de la cabecera de la vista general: un recuadro junto a los filtros con el texto en dos líneas (el tamaño de letra va después de .aviso-alerta .aviso-texto) */
 .aviso-compacto {
-    -fx-background-radius: 8;
-    -fx-border-radius: 8;
-    -fx-padding: 4 9 4 9;
+    -fx-padding: 10 14 10 14;
 }
 .aviso-alerta {
     -fx-background-color: -mc-error-fondo;
@@ -981,7 +979,7 @@
     -fx-font-size: 12px;
 }
 .aviso-compacto .aviso-texto {
-    -fx-font-size: 11px;
+    -fx-font-size: 12px;
 }
 
 /* Tarjeta de cada presupuesto */

@@ -46,7 +46,7 @@ import util.Formato;
  * editarlos (con la misma ventana de añadir movimiento), eliminarlos (con una confirmación en la propia fila) y, en los
  * recurrentes, desactivar o reactivar la repetición automática. Se abre con EditarMovimientosController.mostrar(...).
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class EditarMovimientosController {
 

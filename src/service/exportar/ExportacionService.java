@@ -33,7 +33,7 @@ import util.Formato;
  * Prepara lo que se exporta: calcula las cifras del periodo elegido reutilizando los servicios de Resumen y de
  * Gráficas, y las convierte en tablas (Seccion y Tabla) que el CSV, el Excel y el PDF escriben cada uno a su manera.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class ExportacionService {
 

@@ -58,7 +58,7 @@ import util.graphics.Paleta;
  * PdfWriter. Las páginas son: el resumen (como el ejemplo de la maqueta), las gráficas y la tabla de movimientos,
  * que se reparte en todas las páginas que hagan falta. Hay que llamarlo desde el hilo de JavaFX.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public final class ExportadorPdf {
 

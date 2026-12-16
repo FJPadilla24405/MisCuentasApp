@@ -20,7 +20,7 @@ import util.tema.Tema;
  * de la aplicación (~/.miscuentas/tema-personal-ID.properties), uno por usuario de este equipo, así que no se
  * suben a Firebase. En la base de datos solo queda qué tema se eligió (usuarios.tema).
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public class TemaService {
 

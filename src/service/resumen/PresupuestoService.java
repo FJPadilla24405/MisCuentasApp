@@ -29,7 +29,7 @@ import util.Formato;
  * gastos de las cuentas de su alcance ("todas", "banco" o "efectivo"). Solo cuentan las cuentas activas.
  * Solo puede haber un presupuesto por categoría y mes.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class PresupuestoService {
 

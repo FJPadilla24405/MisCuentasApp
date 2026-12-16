@@ -30,7 +30,7 @@ import util.Importes;
  * Controlador de NuevaCuentaDialog.fxml: ventana para crear una cuenta (nombre, tipo y saldo inicial).
  * La moneda es la del usuario. Se abre con NuevaCuentaController.mostrar(...).
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class NuevaCuentaController {
 

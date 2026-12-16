@@ -13,6 +13,7 @@ import java.time.Instant;
  * @param firebaseConNovedades: true si en Firebase hay datos que este equipo no ha descargado: porque se subieron desde
  *        otro sitio después de la última sincronización de este equipo, o porque este equipo nunca se ha sincronizado
  *        (subir los perdería)
+ *        
  * @author Fco Padilla
  */
 public record FechasSync(Instant local, Instant firebase, boolean hayDatosEnFirebase, boolean cambiosLocalesSinSubir,

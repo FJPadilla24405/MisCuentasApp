@@ -15,7 +15,7 @@ import models.Usuario;
  * Controlador de AuthScreen.fxml. No tiene lógica de login, registro ni recuperación: solo intercambia
  * los tres paneles (cada uno con su propio controlador) y les pasa qué hacer cuando el usuario ya ha entrado.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class AuthController {
 

@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * Registro e inicio de sesión con email y contraseña mediante la API REST de Firebase Authentication.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class FirebaseAuthClient {
 

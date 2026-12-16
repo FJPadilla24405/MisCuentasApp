@@ -22,7 +22,7 @@ import java.util.UUID;
  * (ContrasenaLocal). Al iniciar sesión se comprueba primero en local; después, si la cuenta es online y
  * no se ha pedido entrar sin conexión, se valida también en Firebase.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class AuthService {
 

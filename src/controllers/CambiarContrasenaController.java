@@ -29,7 +29,7 @@ import util.Contrasena;
  * En una cuenta online la contraseña se cambia en Firebase y en este equipo (hace falta conexión); en una
  * cuenta offline solo en este equipo. La lógica está en AuthService.cambiarContrasena.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class CambiarContrasenaController {
 

@@ -26,7 +26,7 @@ import util.Campos;
  * Controlador de CategoriaDialog.fxml: ventana para crear o editar una categoría (nombre, tipo y
  * subcategoría opcional). Se abre con CategoriaController.mostrar(...). La lógica está en CategoriaService.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class CategoriaController {
 

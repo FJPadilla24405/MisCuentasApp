@@ -22,7 +22,7 @@ import java.util.Set;
 /**
  * Sincroniza la base de datos SQLite local con Firebase Realtime Database.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class SyncService {
 

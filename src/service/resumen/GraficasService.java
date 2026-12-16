@@ -7,13 +7,10 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.TreeSet;
 
 import models.Categoria;
@@ -64,11 +61,8 @@ public class GraficasService {
      * @param saldoInicial: saldo al empezar el mes
      * @param ingresos: ingresos del mes
      * @param gastos: gastos del mes
-     * @param reajuste: suma con signo de los movimientos de reajuste del mes, que no cuentan como ingreso ni gasto
-     *                  pero sí en el saldo
      */
-    public record FilaCuentaMes(Cuenta cuenta, BigDecimal saldoInicial, BigDecimal ingresos, BigDecimal gastos,
-            BigDecimal reajuste) {
+    public record FilaCuentaMes(Cuenta cuenta, BigDecimal saldoInicial, BigDecimal ingresos, BigDecimal gastos) {
 
         /**
          * @return Devuelve ingresos menos gastos del mes
@@ -78,10 +72,10 @@ public class GraficasService {
         }
 
         /**
-         * @return Devuelve el saldo al terminar el mes (saldo inicial más balance más reajustes)
+         * @return Devuelve el saldo al terminar el mes (saldo inicial más balance)
          */
         public BigDecimal saldoFinal() {
-            return saldoInicial.add(balance()).add(reajuste);
+            return saldoInicial.add(balance());
         }
     }
 
@@ -162,18 +156,17 @@ public class GraficasService {
      * @param ingresos: suma de los ingresos del año
      * @param gastos: suma de los gastos del año
      * @param saldoInicial: saldo de las cuentas el 1 de enero
-     * @param reajustes: suma con signo de los movimientos de reajuste del año, que no cuentan como ingreso ni gasto pero sí en el saldo
      * @param meses: de enero hasta el último mes que se cuenta (el actual, o diciembre en años pasados)
      * @param mesesDisponibles: meses que se pueden elegir (con movimientos, más el actual y enero del año elegido), del más reciente al más antiguo
      */
-    public record Anual(int anio, BigDecimal ingresos, BigDecimal gastos, BigDecimal saldoInicial, BigDecimal reajustes,
+    public record Anual(int anio, BigDecimal ingresos, BigDecimal gastos, BigDecimal saldoInicial,
             List<FilaMes> meses, List<YearMonth> mesesDisponibles) {
 
         /**
-         * @return Devuelve el saldo de las cuentas al terminar el periodo (saldo inicial más balance más reajustes)
+         * @return Devuelve el saldo de las cuentas al terminar el periodo (saldo inicial más balance)
          */
         public BigDecimal saldoFinal() {
-            return saldoInicial.add(balance()).add(reajustes);
+            return saldoInicial.add(balance());
         }
 
         /**
@@ -240,7 +233,6 @@ public class GraficasService {
         private BigDecimal previo;
         private BigDecimal ingresos = Dinero.CERO;
         private BigDecimal gastos = Dinero.CERO;
-        private BigDecimal reajuste = Dinero.CERO;
 
         private Acumulado(BigDecimal saldoInicial) {
             this.previo = saldoInicial == null ? Dinero.CERO : saldoInicial;
@@ -284,7 +276,6 @@ public class GraficasService {
             porCuenta.put(c.getId(), new Acumulado(c.getSaldoInicial()));
         }
         Map<Integer, String> nombresCategoria = nombresDeCategorias(usuario);
-        Set<Integer> idsReajuste = categoriasDeReajuste(usuario);
 
         TreeSet<YearMonth> meses = new TreeSet<>(Comparator.reverseOrder());
         meses.add(YearMonth.now());
@@ -312,15 +303,8 @@ public class GraficasService {
             int orden = ym.compareTo(prefijoMes);
 
             if (orden < 0) {
-                // Todo lo anterior al mes forma el saldo con el que empieza (los reajustes también: son dinero de la cuenta)
+                // Todo lo anterior al mes forma el saldo con el que empieza
                 a.previo = a.previo.add(ingreso ? importe : importe.negate());
-            }
-            if (idsReajuste.contains(m.getCategoriaId())) {
-                // Un reajuste no es un ingreso ni un gasto: solo mueve el saldo de la cuenta, y no entra en gráficas ni recuentos
-                if (orden == 0) {
-                    a.reajuste = a.reajuste.add(ingreso ? importe : importe.negate());
-                }
-                continue;
             }
             if (ym.equals(prefijoAnterior)) {
                 movimientosAnterior++;
@@ -354,7 +338,7 @@ public class GraficasService {
         List<FilaCuentaMes> filas = new ArrayList<>();
         for (Cuenta c : ambito) {
             Acumulado a = porCuenta.get(c.getId());
-            filas.add(new FilaCuentaMes(c, a.previo, a.ingresos, a.gastos, a.reajuste));
+            filas.add(new FilaCuentaMes(c, a.previo, a.ingresos, a.gastos));
             ingresos = ingresos.add(a.ingresos);
             gastos = gastos.add(a.gastos);
             if (a.ingresos.signum() > 0) {
@@ -402,8 +386,6 @@ public class GraficasService {
         BigDecimal[] gastosMes = ceros(12);
         int[] movimientosMes = new int[12];
         int ultimoConDatos = 0;
-        Set<Integer> idsReajuste = categoriasDeReajuste(usuario);
-        BigDecimal reajustes = Dinero.CERO;
 
         for (Movimiento m : movimientoDAO.listarPorUsuario(usuario.getId())) {
             String fecha = m.getFecha();
@@ -419,11 +401,6 @@ public class GraficasService {
             } else if (ym.startsWith(prefijoAnio)) {
                 int indice = mesDe(ym);
                 if (indice < 0) {
-                    continue;
-                }
-                if (idsReajuste.contains(m.getCategoriaId())) {
-                    // Un reajuste no es un ingreso ni un gasto: solo mueve el saldo
-                    reajustes = reajustes.add(ingreso ? importe : importe.negate());
                     continue;
                 }
                 movimientosMes[indice]++;
@@ -452,7 +429,7 @@ public class GraficasService {
             ingresos = ingresos.add(ingresosMes[i]);
             gastos = gastos.add(gastosMes[i]);
         }
-        return new Anual(anio, ingresos, gastos, saldoInicial, reajustes, meses, new ArrayList<>(disponibles));
+        return new Anual(anio, ingresos, gastos, saldoInicial, meses, new ArrayList<>(disponibles));
     }
 
     /**
@@ -493,22 +470,6 @@ public class GraficasService {
             nombres.put(c.getId(), c.getNombre());
         }
         return nombres;
-    }
-
-    /**
-     * @param usuario: dueño de las categorías
-     * @return Devuelve los ids de las categorías llamadas "Reajuste" o "Reajustes" (da igual mayúsculas y espacios), que
-     *         son los movimientos que corrigen el saldo de una cuenta y no deben salir en las gráficas
-     */
-    private Set<Integer> categoriasDeReajuste(Usuario usuario) {
-        Set<Integer> ids = new HashSet<>();
-        for (Categoria c : categoriaDAO.listarPorUsuario(usuario.getId())) {
-            String nombre = c.getNombre() == null ? "" : c.getNombre().trim().toLowerCase(Locale.ROOT);
-            if (nombre.equals("reajuste") || nombre.equals("reajustes")) {
-                ids.add(c.getId());
-            }
-        }
-        return ids;
     }
 
     /**

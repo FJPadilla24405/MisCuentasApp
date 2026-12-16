@@ -23,7 +23,7 @@ import service.dao.RecurrenteDAO;
  * categoría, el concepto y la nota se copian del último movimiento enlazado a ella, y la fecha de partida es la del
  * primero. Si pasó más de un plazo sin abrir la aplicación, se crean todos los que faltan, cada uno con su fecha.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class RecurrenteService {
 

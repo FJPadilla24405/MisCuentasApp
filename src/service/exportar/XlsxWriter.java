@@ -16,7 +16,7 @@ import java.util.zip.ZipOutputStream;
  * Solo sabe hacer lo que necesita la exportación: varias hojas, textos, números, fechas, importes con su símbolo,
  * porcentajes, una fila de títulos con color y una fila de total destacada.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public final class XlsxWriter {
 

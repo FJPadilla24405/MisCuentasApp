@@ -31,7 +31,7 @@ import util.Campos;
  * continuar sin conexión.
  * La lógica está en AuthService.iniciarSesion; este controlador solo recoge los datos y muestra el resultado.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class LoginController {
 

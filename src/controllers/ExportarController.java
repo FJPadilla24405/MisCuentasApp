@@ -58,7 +58,7 @@ import util.Formato;
  * partes entran en el archivo y su nombre. Lo único que cambia es lo que viene activado al abrirla. Se abre con
  * ExportarController.mostrar(...); los datos los prepara ExportacionService y cada formato lo escribe su exportador.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class ExportarController {
 

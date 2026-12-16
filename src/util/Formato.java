@@ -14,7 +14,7 @@ import java.util.Locale;
 /**
  * Formatos para mostrar datos en pantalla (importes con moneda e iniciales de un nombre).
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public final class Formato {
 

@@ -16,7 +16,7 @@ import java.sql.Statement;
  * La base de datos se guarda en el directorio del usuario, dentro de una
  * carpeta ".miscuentas", para que persista entre ejecuciones del programa.
  * 
- * @author Fco. Padilla
+ * @author Fco Padilla  + Claude
  */
 public class DatabaseManager {
 

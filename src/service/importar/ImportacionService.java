@@ -32,7 +32,7 @@ import util.Dinero;
  * elegidos; relaciona las categorías del archivo con las de la aplicación; avisa de lo que ya existe; y, al final,
  * guarda en una sola transacción las filas marcadas (si algo falla, no se guarda ninguna).
  *
- * @author Claude
+ * @author Fco Padilla + Claude
  */
 public class ImportacionService {
 
@@ -367,7 +367,7 @@ public class ImportacionService {
     }
 
     private static int puntosSaldo(String t) {
-        if (t.contains("saldo") || t.contains("balance")) {
+        if (t.contains("saldo") || t.contains("balance") || t.contains("disponible")) {
             return t.contains("disponible") || t.contains("contable") || t.contains("final") || t.startsWith("saldo") ? 100 : 80;
         }
         return 0;
@@ -546,27 +546,31 @@ public class ImportacionService {
     }
 
     /**
-     * Averigua el separador de decimales de los importes escritos como texto: si terminan en ",50" o ",5", coma; si
-     * terminan en ".50", punto. Si no se sabe, coma (lo habitual en España).
+     * Averigua el separador de decimales de los números escritos como texto: si terminan en ",50" o ",5", coma; si
+     * terminan en ".50", punto. Se miran todas las columnas numéricas que se pasan (importe y saldo), porque un archivo
+     * escribe todos sus números igual: hay archivos cuyos importes son enteros (-500, 1000) y no dicen nada, pero cuyo saldo
+     * sí trae decimales ("2500.00"). Si no se sabe, coma (lo habitual en España).
      * @param archivo: archivo leído
      * @param desde: primera fila de datos
-     * @param columnaImporte: columna de los importes (-1 si no hay)
+     * @param columnas: columnas de números (importe y saldo); las que valgan -1 se ignoran
      * @return Devuelve el separador detectado (nunca AUTO)
      */
-    public SeparadorDecimal detectarDecimal(ArchivoImportado archivo, int desde, int columnaImporte) {
-        if (columnaImporte < 0) {
-            return SeparadorDecimal.COMA;
-        }
+    public SeparadorDecimal detectarDecimal(ArchivoImportado archivo, int desde, int... columnas) {
         int coma = 0;
         int punto = 0;
-        for (int f = Math.max(0, desde); f < archivo.filas().size(); f++) {
-            List<Object> fila = archivo.filas().get(f);
-            if (columnaImporte < fila.size() && fila.get(columnaImporte) instanceof String s) {
-                String t = s.trim();
-                if (NUMERO_COMA.matcher(t).matches()) {
-                    coma++;
-                } else if (NUMERO_PUNTO.matcher(t).matches()) {
-                    punto++;
+        for (int columna : columnas) {
+            if (columna < 0) {
+                continue;
+            }
+            for (int f = Math.max(0, desde); f < archivo.filas().size(); f++) {
+                List<Object> fila = archivo.filas().get(f);
+                if (columna < fila.size() && fila.get(columna) instanceof String s) {
+                    String t = s.trim();
+                    if (NUMERO_COMA.matcher(t).matches()) {
+                        coma++;
+                    } else if (NUMERO_PUNTO.matcher(t).matches()) {
+                        punto++;
+                    }
                 }
             }
         }
@@ -595,7 +599,7 @@ public class ImportacionService {
         }
         int desde = filaTitulos + 1;
         FormatoFecha fechas = formato.fecha() == FormatoFecha.AUTO ? detectarFormatoFecha(archivo, desde, columnas.fecha()) : formato.fecha();
-        SeparadorDecimal decimales = formato.decimal() == SeparadorDecimal.AUTO ? detectarDecimal(archivo, desde, columnas.importe()) : formato.decimal();
+        SeparadorDecimal decimales = formato.decimal() == SeparadorDecimal.AUTO ? detectarDecimal(archivo, desde, columnas.importe(), columnas.saldo()) : formato.decimal();
 
         Map<String, List<Categoria>> categoriasPorTipo = new HashMap<>();
         categoriasPorTipo.put("gasto", categoriaService.categoriasDeTipo(usuario, "gasto"));

@@ -15,7 +15,7 @@ import java.util.zip.DeflaterOutputStream;
  * captura de una página dibujada con JavaFX), así que el PDF se ve exactamente como la pantalla y las gráficas
  * salen idénticas a las de la aplicación. Las imágenes se guardan sin pérdida y comprimidas con Flate.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public final class PdfWriter {
 

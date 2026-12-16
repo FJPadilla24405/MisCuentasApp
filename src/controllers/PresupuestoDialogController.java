@@ -42,7 +42,7 @@ import util.Importes;
  * importe límite, mes, año y alcance de cuentas). Al editar aparece además "Eliminar".
  * Se abre con PresupuestoController.mostrar(...). La lógica está en PresupuestoService.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class PresupuestoDialogController {
 

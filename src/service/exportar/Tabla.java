@@ -13,6 +13,7 @@ import java.util.List;
  * @param filas: filas de la tabla, cada una con tantas celdas como columnas
  * @param filaTotal: posición de la fila que es un total (se escribe destacada), o -1 si no hay
  * @param anchos: ancho de cada columna en % para el PDF (la suma es 100)
+ * 
  * @author Fco Padilla
  */
 public record Tabla(String titulo, List<String> columnas, List<List<Object>> filas, int filaTotal, double[] anchos) {

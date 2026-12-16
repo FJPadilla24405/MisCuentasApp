@@ -55,7 +55,7 @@ import util.graphics.Paleta;
  * mensual y la anual, que se cambian con el interruptor Mes / Año; en las dos se puede ver todas las
  * cuentas o solo una. Los datos los calcula GraficasService y las gráficas están en el paquete graficos.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class GraficasController {
 
@@ -313,10 +313,11 @@ public class GraficasController {
         alCambiarMiga.accept("Gráficas / Resumen mensual");
         alCambiarInfo.accept("");
 
-        // Cabecera: en la vista mensual solo lleva el título
-        mostrar(lblEtiqueta, false);
-        mostrar(lblSubtitulo, false);
+        // Cabecera, como en todas las secciones: nombre de la sección, título y subtexto
+        mostrar(lblEtiqueta, true);
+        mostrar(lblSubtitulo, true);
         lblTitulo.setText("Entenderlo es el primer paso.");
+        lblSubtitulo.setText("Mira cómo se han movido tus ingresos y tus gastos en " + Formato.nombreMes(d.mes()) + " de " + d.mes().getYear() + ".");
         pintarPeriodoMensual(d.meses());
 
         // Tarjetas

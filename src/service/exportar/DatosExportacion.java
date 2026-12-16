@@ -30,6 +30,7 @@ import service.resumen.ResumenService.FilaMovimiento;
  * @param mensual: datos de las gráficas del mes (null si el periodo es un año)
  * @param datosAnio: datos de las gráficas del año (null si el periodo es un mes)
  * @param movimientos: movimientos del periodo, del más reciente al más antiguo
+ * 
  * @author Fco Padilla
  */
 public record DatosExportacion(Usuario usuario, Cuenta cuenta, String ambito, String moneda, boolean anual,

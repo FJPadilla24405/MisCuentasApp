@@ -4,7 +4,7 @@ package util;
  * Reglas de contraseña para el registro. Mínimo: 8 caracteres con letras y números (3 tramos).
  * El cuarto tramo se consigue mezclando mayúsculas y minúsculas o con algún símbolo.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class Contrasena {
 

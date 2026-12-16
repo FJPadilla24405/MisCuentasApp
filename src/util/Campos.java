@@ -9,7 +9,7 @@ import javafx.scene.shape.SVGPath;
  * Pequeñas ayudas para los formularios de los FXML: resaltado de la caja al enfocar, borde de error
  * y mostrar/ocultar contraseña. Los estilos están en screens/styles/application.css.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public final class Campos {
 

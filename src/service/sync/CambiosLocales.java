@@ -23,7 +23,7 @@ import service.auth.SesionActual;
  * segundo después del último cambio (y al cerrar la aplicación). Cuando se sube o se descarga, esa hora se olvida: desde
  * ese momento los datos locales son iguales a los de Firebase.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class CambiosLocales {
 

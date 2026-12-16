@@ -21,7 +21,7 @@ import javafx.scene.layout.Region;
  * Formato de los .txt: "# " título, "## " apartado, "- " viñeta, cualquier otra línea es un párrafo.
  * Los marcadores {{titular}}, {{correo}} y {{fecha}} se sustituyen por lo que ponga assets/legal/legal.properties.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class TextoLegal {
 

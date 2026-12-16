@@ -30,7 +30,7 @@ import service.importar.LectorArchivo;
  * la ventana o con el explorador de archivos); se lee y se comprueba que se puede importar, y si no, la ventana se
  * queda abierta diciendo el motivo para elegir otro. Se abre con ImportarArchivoController.elegir(...).
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class ImportarArchivoController {
 

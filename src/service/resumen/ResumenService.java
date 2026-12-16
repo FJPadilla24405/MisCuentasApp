@@ -24,7 +24,7 @@ import util.Dinero;
  * Calcula los datos de la pantalla de resumen (vista general y vista de una cuenta). Es la misma
  * lógica para las dos: la vista general suma todas las cuentas y la de una cuenta solo esa.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class ResumenService {
 

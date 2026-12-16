@@ -18,7 +18,7 @@ import javax.crypto.spec.PBEKeySpec;
  * Formato guardado en usuarios.password_hash: pbkdf2-sha256$iteraciones$sal$huella (sal y huella en Base64).
  * Las iteraciones van dentro del texto, así que se pueden subir en el futuro sin invalidar las huellas antiguas.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class ContrasenaLocal {
 

@@ -19,7 +19,7 @@ import util.tema.Tema;
  * Lógica de la pantalla de editar perfil: datos personales, preferencias y cuentas.
  * Las validaciones lanzan DatoInvalido con un mensaje en español listo para mostrar.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class PerfilService {
 

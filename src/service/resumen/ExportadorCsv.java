@@ -15,7 +15,7 @@ import service.exportar.Tabla.Seccion;
  * coma, decimales con coma y fechas dd/MM/aaaa. Los importes van sin símbolo de moneda y los gastos de la tabla
  * de movimientos, en negativo.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class ExportadorCsv {
 

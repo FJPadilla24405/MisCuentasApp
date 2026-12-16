@@ -16,6 +16,11 @@ import service.DatabaseManager;
 import service.perfil.TemaService;
 import util.tema.Tema;
 
+/**
+ * Main que arranca la aplicación con la pantalla de login y luego la principal
+ * 
+ * @author Fco Padilla
+ */
 public class Main extends Application {
 
 	private Stage ventana;

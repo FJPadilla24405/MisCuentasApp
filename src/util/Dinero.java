@@ -9,7 +9,7 @@ import java.sql.SQLException;
 /**
  * Punto único de conversión de dinero entre Java (BigDecimal) y SQLite (columnas DECIMAL(12,2)).
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class Dinero {
 

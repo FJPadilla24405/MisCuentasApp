@@ -28,7 +28,7 @@ import util.Seccion;
  * lo único editable: se lee de la base de datos y se vuelve a pintar cuando se añade una cuenta.
  * No sabe qué contenido se muestra: avisa de lo que se elige y MainController se encarga del resto.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class BarraLateralController {
 

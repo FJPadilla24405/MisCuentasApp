@@ -27,7 +27,7 @@ import util.Contrasena;
  * cuenta offline solo en este equipo. En los dos casos se guarda en la base de datos local la huella de
  * la contraseña (nunca la contraseña).
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public class RegistroController {
 
