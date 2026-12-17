@@ -8,6 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import models.Usuario;
@@ -34,8 +35,10 @@ public class Main extends Application {
 		try {
 			// Hace que todas las ventanas lleven el tema elegido (claro, oscuro o personalizado)
 			Tema.iniciar();
+			Image icon = new Image(getClass().getResourceAsStream("/assets/Icon.png"));
 			ventana = primaryStage;
 			ventana.setTitle("MisCuentas");
+			ventana.getIcons().add(icon);
 			// Al cerrar con datos sin subir a Firebase se avisa; el cierre real lo hace cerrarVentana() cuando se confirma
 			ventana.setOnCloseRequest(e -> {
 				e.consume();
