@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
  * los colores elegidos, las variables de CSS que usa la aplicación (-mc-fondo, -mc-verde...) y los colores de las
  * gráficas. No usa JavaFX: los colores van como texto "#rrggbb".
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class ColoresTema {
 

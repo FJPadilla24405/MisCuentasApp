@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 /**
  * Convierte lo que el usuario escribe en un campo de importe en un número.
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class Importes {
 

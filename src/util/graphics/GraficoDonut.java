@@ -16,7 +16,7 @@ import util.Formato;
  * Gráfica de anillo: un trozo por categoría y, en el centro, el total con su etiqueta. Si no hay datos
  * se pinta el anillo vacío.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public class GraficoDonut extends LienzoGrafico {
 

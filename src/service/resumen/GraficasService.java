@@ -28,7 +28,7 @@ import util.Formato;
  * categoría y tabla cuenta por cuenta) y la anual (mes a mes y balance acumulado). En las dos se puede
  * resumir todas las cuentas activas o solo una.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public class GraficasService {
 

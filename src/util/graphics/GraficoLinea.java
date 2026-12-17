@@ -15,7 +15,7 @@ import util.Formato;
  * Gráfica de una línea (el balance acumulado mes a mes). No lleva importes en los ejes: solo la línea del
  * cero, la primera y la última etiqueta y un punto en el último valor. Al pasar el ratón enseña cada mes.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public class GraficoLinea extends LienzoGrafico {
 

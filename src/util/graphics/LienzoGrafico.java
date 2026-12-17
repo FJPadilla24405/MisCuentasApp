@@ -15,7 +15,7 @@ import javafx.scene.text.Text;
  * con los datos cuando el ratón pasa por encima. Cada gráfica solo dice cómo dibujarse (dibujar) y qué
  * texto enseñar en cada punto (textoEn).
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public abstract class LienzoGrafico extends Region {
 

@@ -14,7 +14,7 @@ import util.Formato;
  * Gráfica de barras por parejas: para cada etiqueta (semana o mes) una barra de ingresos y otra de gastos.
  * Tiene tres líneas de cuadrícula (0, la mitad y el máximo) con su importe a la izquierda.
  *
- * @author Fco Padilla
+ * @author Claude
  */
 public class GraficoBarras extends LienzoGrafico {
 

@@ -11,7 +11,7 @@ import util.tema.ColoresTema.Grafica;
  * lienzo y no pueden usar las variables de CSS. Los informes PDF son siempre claros, así que el exportador
  * pide el tema claro mientras los dibuja (soloClaro).
  *
- * @author Fco Padilla
+ * @author Fco Padilla + Claude
  */
 public final class Paleta {
 

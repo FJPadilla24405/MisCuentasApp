@@ -19,6 +19,7 @@ import util.Formato;
  * @param movimientos: incluir la tabla detallada de movimientos
  * @param notas: incluir la nota de cada movimiento (solo tiene efecto con la tabla de movimientos)
  * @param nombreArchivo: nombre del archivo, con su extensión
+ * 
  * @author Fco Padilla
  */
 public record OpcionesExportacion(FormatoArchivo formato, Cuenta cuenta, boolean anual, YearMonth mes, int anio,

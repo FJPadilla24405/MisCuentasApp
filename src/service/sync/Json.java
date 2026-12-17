@@ -13,7 +13,7 @@ import java.util.Map;
  * String para textos, Long y Double para números, Boolean para valores
  * lógicos y null para valores nulos.
  * 
- * @author  Claude
+ * @author Claude
  */
 final class Json {
 
